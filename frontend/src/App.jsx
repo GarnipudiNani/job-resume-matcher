@@ -4,7 +4,7 @@ import Sidebar from "./components/Sidebar";
 import Dashboard from "./components/Dashboard";
 import Resumes from "./components/Resumes";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://job-resume-matcher-hwz2.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const HISTORY_KEY = "resumeai_match_history";
 
 async function readResponse(response) {
@@ -14,6 +14,15 @@ async function readResponse(response) {
     throw new Error(detail || `Request failed (${response.status})`);
   }
   return data;
+}
+
+function getDisplayName(user) {
+  const name = typeof user?.name === "string" ? user.name.trim() : "";
+  if (name && name.toLowerCase() !== "string") return name;
+
+  const email = typeof user?.email === "string" ? user.email.trim() : "";
+  const emailName = email.split("@")[0].trim();
+  return emailName && emailName.toLowerCase() !== "string" ? emailName : "User";
 }
 
 function App() {
@@ -111,7 +120,7 @@ function App() {
   const average = useMemo(() => userHistory.length ? userHistory.reduce((sum, item) => sum + Number(item.match_percentage || 0), 0) / userHistory.length : null, [userHistory]);
 
   if (!token) return <div className="login-page"><form className="login-card" onSubmit={handleLogin}>
-    <h1>ResumeAI</h1><p className="subtitle">{registering ? "Create an account to get started." : "Sign in to analyze resumes against job requirements."}</p>
+    <h1>AI Resume Analyzer</h1><p className="subtitle">{registering ? "Create an account to get started." : "Sign in to analyze resumes against job requirements."}</p>
     {error && <p className="error-message" role="alert">{error}</p>}
     {registering && <><label htmlFor="name">Name</label><input id="name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} minLength={2} maxLength={100} required /></>}
     <label htmlFor="email">Email</label><input id="email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
@@ -129,7 +138,7 @@ function App() {
   return <div className="dashboard-layout">
     <Sidebar activePage={activePage} setActivePage={(page) => { setError(""); setActivePage(page); }} />
     <main className="dashboard-main">
-      <header className="dashboard-topbar"><span>Welcome{user?.name ? `, ${user.name}` : " to ResumeAI"}</span><button className="logout-button" onClick={logout}>Logout</button></header>
+      <header className="dashboard-topbar"><span>Welcome, {getDisplayName(user)}</span><button className="logout-button" onClick={logout}>Logout</button></header>
       {error && <p className="error-message page-error" role="alert">{error}</p>}
       {loading && <p className="loading-message" role="status">Loading…</p>}
       {activePage === "dashboard" && <Dashboard resumes={resumes} jobs={jobs} matches={userHistory} average={average} onUpload={() => setActivePage("resumes")} onOpenResumes={() => setActivePage("resumes")} onOpenJobs={() => setActivePage("jobs")} onOpenMatches={() => setActivePage("analytics")} />}
@@ -164,7 +173,7 @@ function JobsPage({ jobs, onCreate, onDelete, loading }) {
 
 function Results({ result, onBack }) {
   if (!result) return <section className="content-card"><h1>Matching Results</h1><p>Run an analysis to see results here.</p><button onClick={onBack}>Go to matching</button></section>;
-  return <section className="content-card"><div className="section-heading"><div><h1>Resume Match Analysis</h1><p>{result.job_title} · {result.resume_filename || `Resume ${result.resume_id}`}</p></div><button className="secondary-button" onClick={onBack}>Back to matching</button></div><div className="result-overview"><strong>{result.match_percentage}%</strong><span>Skill match</span></div><div className="skills-container">{[["Required skills", result.job_skills, "required"], ["Matched skills", result.matched_skills, "matched"], ["Missing skills", result.missing_skills, "missing"]].map(([heading, skills, style]) => <div className="skills-section" key={heading}><h3>{heading} ({skills?.length || 0})</h3>{skills?.length ? skills.map((skill) => <span className={`skill ${style}`} key={skill}>{skill}</span>) : <p>None identified</p>}</div>)}</div></section>;
+  return <section className="content-card"><div className="section-heading"><div><h1>Resume Match Analysis</h1><p>{result.job_title} · {result.resume_filename || `Resume ${result.resume_id}`}</p></div><button className="secondary-button" onClick={onBack}>Back to matching</button></div><div className="result-overview"><strong>{result.match_percentage}%</strong><span>Match percentage</span></div><p>{result.summary}</p><div className="skills-container">{[["Matched skills", result.matched_skills, "matched"], ["Missing skills", result.missing_skills, "missing"]].map(([heading, skills, style]) => <div className="skills-section" key={heading}><h3>{heading} ({skills?.length || 0})</h3>{skills?.length ? skills.map((skill) => <span className={`skill ${style}`} key={skill}>{skill}</span>) : <p>None identified</p>}</div>)}</div></section>;
 }
 
 function Analytics({ resumes, jobs, history, average }) {

@@ -18,7 +18,7 @@ function Sidebar({ activePage, setActivePage }) {
 
   return <aside className={`sidebar ${mobileOpen ? "mobile-open" : ""}`}>
     <div className="sidebar-header">
-      <div className="sidebar-logo"><h2>ResumeAI</h2><p>Recruitment Platform</p></div>
+      <div className="sidebar-logo"><h2>AI Resume Analyzer</h2><p>Recruitment Platform</p></div>
       <button type="button" className="mobile-menu-toggle" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen((open) => !open)}>{mobileOpen ? "Close" : "Menu"}</button>
     </div>
     <nav className="sidebar-nav" aria-label="Main navigation">

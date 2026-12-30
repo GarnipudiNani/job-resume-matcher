@@ -1,10 +1,13 @@
 venv/
 __pycache__/
 *.pyc
+.pytest_cache/
 .env
 .env.*
 !.env.example
-uploads/
+*.dump
+uploads/*
+!uploads/.gitkeep
 # React
 frontend/node_modules/
 frontend/dist/

@@ -9,7 +9,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 PYTHON_EXE = PROJECT_DIR / "venv" / "Scripts" / "python.exe"
 FRONTEND_DIR = PROJECT_DIR / "frontend"
 
-BACKEND_URL = "http://127.0.0.1:8001"
+BACKEND_URL = "http://127.0.0.1:8000"
 FRONTEND_URL = "http://localhost:5173"
 
 backend = None
@@ -28,7 +28,7 @@ try:
             "--host",
             "127.0.0.1",
             "--port",
-            "8001",
+            "8000",
         ],
         cwd=str(PROJECT_DIR),
     )

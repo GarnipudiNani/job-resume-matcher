@@ -1,3 +1,9 @@
+import os
+from unittest.mock import patch
+
+os.environ.setdefault("GEMINI_API_KEY", "test-key")
+
+from app.llm_matcher import ResumeMatchReport, evaluate_resume_with_llm
 from app.services.matching import calculate_match, extract_skills
 from pydantic import ValidationError
 
@@ -5,6 +11,21 @@ from app.models.resume import Resume
 from app.routers.resumes import resume_summary
 from app.routers.jobs import job_summary
 from app.schemas import JobCreate
+
+
+@patch("app.llm_matcher.genai.Client")
+def test_evaluate_resume_with_llm(mock_client):
+    report = ResumeMatchReport(
+        match_percentage=75,
+        matched_skills=["Python"],
+        missing_skills=["Docker"],
+        summary="Strong Python fit. Add Docker experience.",
+    )
+    mock_client.return_value.models.generate_content.return_value.parsed = report
+
+    result = evaluate_resume_with_llm("Python resume", "Python Docker role")
+
+    assert result == report
 
 
 def test_skill_matching():

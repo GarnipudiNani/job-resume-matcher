@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -6,7 +8,10 @@ from app.models.resume import Resume
 from app.models.job import Job
 from app.models.user import User
 from app.routers.auth import get_current_user
-from app.services.matching import calculate_match
+from app.llm_matcher import evaluate_resume_with_llm
+
+
+logger = logging.getLogger(__name__)
 
 
 router = APIRouter(
@@ -58,14 +63,21 @@ def match_resume_with_job(
             detail="Resume does not contain extracted text",
         )
 
-    result = calculate_match(
-        resume.extracted_text,
-        job.description,
-    )
+    try:
+        result = evaluate_resume_with_llm(
+            resume.extracted_text,
+            job.description,
+        )
+    except Exception as exc:
+        logger.exception("Gemini resume analysis failed")
+        raise HTTPException(
+            status_code=502,
+            detail="AI resume analysis failed",
+        ) from exc
 
     return {
         "resume_id": resume.id,
         "job_id": job.id,
         "job_title": job.title,
-        **result,
+        **result.model_dump(),
     }
